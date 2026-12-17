@@ -1,0 +1,39 @@
+name: gig_task_manager
+description: GigTasks — a task manager for gig workers. Flutter + Clean Architecture + BLoC + Firebase.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  flutter_bloc: ^9.1.0
+  equatable: ^2.0.7
+
+  # Dependency injection & functional error handling
+  get_it: ^8.0.3
+  fpdart: ^1.1.1
+
+  # Firebase (Auth + Firestore with offline persistence)
+  firebase_core: ^3.13.0
+  firebase_auth: ^5.5.2
+  cloud_firestore: ^5.6.6
+
+  # UI / utils
+  intl: ^0.20.2
+  google_fonts: ^6.2.1
+
+  material_ui: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  bloc_test: ^10.0.0
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true

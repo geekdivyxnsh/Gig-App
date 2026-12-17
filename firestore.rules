@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// Each user can only read and write their own tasks: users/{uid}/tasks/{taskId}
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/tasks/{taskId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isValidTask() {
+        let d = request.resource.data;
+        return d.title is string
+          && d.title.size() > 0
+          && d.title.size() <= 100
+          && d.description is string
+          && d.description.size() <= 1000
+          && d.dueDate is timestamp
+          && d.priority in ['low', 'medium', 'high']
+          && d.isCompleted is bool
+          // Gig fields are optional so older documents stay valid.
+          && (!('platform' in d)
+              || d.platform in ['blinkit', 'zepto', 'swiggy', 'zomato', 'other'])
+          && (!('payout' in d)
+              || (d.payout is number && d.payout >= 0 && d.payout <= 100000))
+          && (!('distanceKm' in d)
+              || (d.distanceKm is number && d.distanceKm >= 0 && d.distanceKm <= 500))
+          && (!('rating' in d)
+              || (d.rating is number && d.rating >= 0 && d.rating <= 5));
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && isValidTask();
+    }
+
+    // Real Earnings settings: users/{uid}/profile/earnings
+    match /users/{userId}/profile/{docId} {
+      function isProfileOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isValidProfile() {
+        let d = request.resource.data;
+        return docId == 'earnings'
+          && d.vehicle in ['petrolBike', 'electric', 'bicycle']
+          && d.costPerKm is number && d.costPerKm >= 0 && d.costPerKm <= 50
+          && d.dailyGoal is number && d.dailyGoal >= 0 && d.dailyGoal <= 100000;
+      }
+
+      allow read: if isProfileOwner();
+      allow create, update: if isProfileOwner() && isValidProfile();
+    }
+  }
+}
